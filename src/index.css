@@ -1,0 +1,68 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-alabaster text-slate-900 font-sans antialiased;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  @page {
+    size: 58mm auto;
+    margin: 0mm;
+  }
+
+  html,
+  body {
+    width: 58mm;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Sembunyikan seluruh elemen aplikasi kecuali area struk */
+  body * {
+    visibility: hidden;
+  }
+
+  #printable-receipt,
+  #printable-receipt * {
+    visibility: visible;
+    color: #000000 !important;
+    border-color: #000000 !important;
+  }
+
+  #printable-receipt {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 48mm; /* Area cetak aman untuk kertas 58mm */
+    max-width: 48mm;
+    margin: 0;
+    padding: 2mm 1mm 12mm 1mm; /* Ruang 12mm di bawah agar tidak terpotong pisau sobek */
+    font-family: "JetBrains Mono", "Courier New", monospace !important;
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+  }
+
+  #printable-receipt.thermal-80mm {
+    width: 72mm; /* Area cetak aman untuk kertas 80mm */
+    max-width: 72mm;
+    font-size: 12px !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

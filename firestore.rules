@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner() {
+      return isSignedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'owner';
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isOwner());
+      allow write: if isOwner();
+    }
+
+    match /products/{productId} {
+      allow read: if isSignedIn();
+      allow create, delete: if isOwner();
+      allow update: if isOwner() || (
+        isSignedIn() &&
+        request.writeFields.hasOnly(['stock']) &&
+        request.resource.data.stock >= 0
+      );
+    }
+
+    match /orders/{orderId} {
+      allow read, create, update: if isSignedIn();
+      allow delete: if isOwner();
+    }
+
+    match /counters/{counterId} {
+      allow read, write: if isSignedIn();
+    }
+
+    // Laporan Tutup Shift Kasir
+    match /shifts/{shiftId} {
+      allow read, create: if isSignedIn();
+      allow update, delete: if isOwner();
+    }
+  }
+}
